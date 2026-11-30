@@ -15,24 +15,43 @@ const ev = async (expr) => { const r = await send('Runtime.evaluate', { expressi
 const shot = async (name) => { const { data } = await send('Page.captureScreenshot', { format: 'png' }, sid); fs.writeFileSync(`scratch/qa/${name}.png`, Buffer.from(data, 'base64')); };
 await send('Page.navigate', { url: BASE + '/app/' }, sid); await sleep(1200);
 const ok = (c, m) => console.log((c ? 'PASS' : 'FAIL') + ' ' + m);
-// seed a user whose push exercise is already at goal with one win
-const state = { v: 1, name: 'Maria', created: '2026-11-01', quiz: { age: '40s' }, levels: { push: 3, pull: 1, squat: 2, hinge: 1, core: 2, side: 1, hams: 1, hips: 0, shoulders: 0, vert: 0, dip: 0, lsit: 0, lever: 0, planche: 0, muscleup: 0 }, quizLevels: { push: 3 }, prog: { 'knee-push-up': { step: 9, wins: 1 } }, settings: { days: 3, minutes: 25, equip: ['table'], pain: [] }, history: [{ type: 'session', date: '2026-11-27', kind: 'B', results: [] }], badges: [], session: null };
-await ev(`Rungs.load(${JSON.stringify(state)})`); await sleep(400);
-const t = await ev(`JSON.stringify(Rungs.target(LIB.exercises.find(e=>e.id==='knee-push-up')))`); console.log('target', t); ok(JSON.parse(t).atGoal, 'knee push-up target is at goal (3x12)');
-let ses = await ev(`(()=>{const s=Rungs.buildSession('A'); Rungs.state.session=s; return JSON.stringify(s.main.map(m=>m.ex))})()`); console.log('A session', ses);
-ok(JSON.parse(ses)[0] === 'knee-push-up' && !JSON.parse(ses).includes('pike-push-up'), 'A session starts with knee push-up and vertical push is locked at push level 3');
+const base = { v: 1, name: 'Maria', created: '2026-11-01', quiz: { age: '40s' }, levels: { push: 3, pull: 1, squat: 2, hinge: 1, core: 2, side: 1, hams: 1, hips: 0, shoulders: 0, vert: 0, dip: 0, lsit: 0, lever: 0, planche: 0, muscleup: 0 }, quizLevels: { push: 3 }, prog: {}, settings: { days: 3, minutes: 25, equip: ['table'], pain: [] }, history: [{ type: 'session', date: '2026-11-27', kind: 'B', results: [] }], badges: [], session: null };
+const load = (patch) => ev(`Rungs.load(${JSON.stringify({ ...base, ...patch })})`);
+// 1. target creep never jumps volume
+await load({});
+const seq = JSON.parse(await ev(`JSON.stringify([0,1,2,3,4,5,6,7,8,9].map(st=>{Rungs.state.prog['push-up']={step:st,wins:0}; const t=Rungs.target(LIB.exercises.find(e=>e.id==='push-up')); return [t.sets,t.reps,t.atGoal]}))`));
+console.log('push-up creep', JSON.stringify(seq)); let okCreep = true; for (let i = 1; i < seq.length; i++) { const v0 = seq[i - 1][0] * seq[i - 1][1], v1 = seq[i][0] * seq[i][1]; if (v1 > v0 * 1.6) okCreep = false; } ok(okCreep && seq.some(x => x[2]), 'volume never jumps more than 60% between steps and goal is reachable');
+// 2. climb to push-up after two clean sessions at goal; vert still locked until push 5
+await load({ prog: { 'knee-push-up': { step: 20, wins: 1 } } });
+let ses = JSON.parse(await ev(`(()=>{const s=Rungs.buildSession('A'); Rungs.state.session=s; return JSON.stringify(s.main.map(m=>m.ex))})()`));
+ok(ses[0] === 'knee-push-up' && !ses.includes('pike-push-up'), 'A session starts on knee push-up, vertical push locked: ' + ses);
 await ev(`Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>m.t.reps)})`);
-const res = await ev(`JSON.stringify(Rungs.completeSession())`); const R = JSON.parse(res); console.log('ups', JSON.stringify(R.ups.map(u => u.from.id + '>' + u.to.id)), 'badges', R.newBadges.map(b => b.id));
-ok(R.ups.some(u => u.to.id === 'push-up'), 'second clean session at goal climbs to the push-up');
-ok(await ev(`Rungs.state.levels.push`) === 4, 'levels.push is now 4');
-// vertical push unlocks at push 3; now push is 4 so an A session should include pike push-up
-ses = await ev(`JSON.stringify(Rungs.buildSession('A').main.map(m=>m.ex))`); ok(JSON.parse(ses).includes('pike-push-up'), 'vertical push now appears in A sessions: ' + ses);
-// equipment gating: pull chain at inverted-row goal without a bar should not climb into dead hang
-await ev(`Rungs.state.levels.pull=3; Rungs.state.prog['feet-elevated-row']={step:9,wins:1}; Rungs.state.session=Rungs.buildSession('B'); Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>m.t.reps)})`);
-const r2 = JSON.parse(await ev(`JSON.stringify(Rungs.completeSession())`)); ok(!r2.ups.length && await ev(`Rungs.state.levels.pull`) === 3, 'no climb into dead hang without a pull-up bar');
-// weak session steps back
-await ev(`Rungs.state.prog['push-up']={step:2,wins:0}; Rungs.state.session=Rungs.buildSession('A'); Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>1)})`);
-await ev(`Rungs.completeSession()`); ok(await ev(`Rungs.state.prog['push-up'].step`) === 1, 'a very weak session steps the target back one');
+let R = JSON.parse(await ev(`JSON.stringify(Rungs.completeSession())`)); ok(R.ups.some(u => u.to.id === 'push-up') && await ev(`Rungs.state.levels.push`) === 4, 'climbed to push-up');
+ok(!!await ev(`Rungs.lockReason('vert')`), 'vert still locked at push 4: ' + await ev(`Rungs.lockReason('vert')`));
+await ev(`Rungs.state.levels.push=5`); ok(!await ev(`Rungs.lockReason('vert')`), 'vert unlocks at push 5');
+// 3. table-only user can climb from table row into inverted row (alt equipment)
+await load({ levels: { ...base.levels, pull: 1 }, prog: { 'table-row-bent-knee': { step: 20, wins: 1 } } });
+await ev(`Rungs.state.session=Rungs.buildSession('B'); Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>m.t.reps)})`);
+R = JSON.parse(await ev(`JSON.stringify(Rungs.completeSession())`)); ok(R.ups.some(u => u.to.id === 'inverted-row'), 'table-only user climbs into inverted row');
+// 4. blocked climb into dead hang without a bar produces a note, no climb
+await load({ levels: { ...base.levels, pull: 3 }, prog: { 'feet-elevated-row': { step: 20, wins: 1 } }, settings: { ...base.settings, equip: ['table', 'chair'] } });
+await ev(`Rungs.state.session=Rungs.buildSession('B'); Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>m.t.reps)})`);
+R = JSON.parse(await ev(`JSON.stringify(Rungs.completeSession())`)); ok(!R.ups.length && R.notes.some(n => /pull-up bar/.test(n)) && await ev(`Rungs.state.levels.pull`) === 3, 'no climb without a bar, and the user is told: ' + (R.notes[0] || ''));
+// 5. three weak sessions at step 0 drop a rung
+await load({ levels: { ...base.levels, push: 4 }, prog: { 'push-up': { step: 0, wins: 0 } } });
+for (let i = 0; i < 3; i++) { await ev(`Rungs.state.session=Rungs.buildSession('A'); Rungs.state.session.main.forEach(m=>{m.sets=m.sets.map(()=>1)})`); R = JSON.parse(await ev(`JSON.stringify(Rungs.completeSession())`)); }
+ok(R.downs.some(d => d.to.id === 'knee-push-up') && await ev(`Rungs.state.levels.push`) === 3, 'three weak sessions step down to knee push-up');
+// 6. pain locks and caps
+await load({ settings: { ...base.settings, pain: ['shoulders', 'back', 'wrists'] }, levels: { ...base.levels, push: 6, pull: 9, core: 7 } });
+ok(/shoulders/.test(await ev(`Rungs.lockReason('dip')||''`)) && /shoulders/.test(await ev(`Rungs.lockReason('vert')||''`)) && /wrists/.test(await ev(`Rungs.lockReason('planche')||''`)), 'shoulders lock dip and vert, wrists lock planche');
+ok(await ev(`Rungs.capFor('core')`) === 7 && await ev(`Rungs.capFor('hams')`) === 4, 'back caps core at 7 and hams at 4');
+// 7. muscle-up chain needs a free bar
+await load({ settings: { ...base.settings, equip: ['bar'] } });
+ok(/get on top of/.test(await ev(`Rungs.equipOk(LIB.exercises.find(e=>e.id==='muscle-up'))||''`)), 'muscle-up needs a bar you can get on top of, doorway bar is not enough');
+ok(!await ev(`Rungs.equipOk(LIB.exercises.find(e=>e.id==='pull-up'))`), 'pull-up is fine on a doorway bar');
+// 8. idle tiers
+await load({ history: [{ type: 'session', date: '2026-10-01', kind: 'A', results: [] }, { type: 'rest', date: '2026-11-28' }], prog: { 'knee-push-up': { step: 3, wins: 1 } } });
+await ev(`Rungs.render()`); ok(await ev(`Rungs.state.prog['knee-push-up'].step`) === 0, '59 days away (rest check-ins ignored) resets the step to 0');
 // dark-mode screenshots
 await ev(`location.hash='#today'; Rungs.render()`); await sleep(500); await shot('dark-today');
 await ev(`location.hash='#ex-pull-up'`); await sleep(900); await shot('dark-exercise');
