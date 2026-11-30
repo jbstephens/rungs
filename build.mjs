@@ -190,5 +190,7 @@ for (const mode of ['clean', 'file']) {
   buildHome(M); buildApp(M); buildLadderIndex(M); for (const c of LIB.chains) buildLadder(M, c); for (const e of LIB.exercises) buildExercise(M, e); buildWorkoutIndex(M); for (const w of LIB.workouts) buildWorkout(M, w); buildMethod(M); buildNutrition(M); buildAbout(M); buildStatic(M);
 }
 buildOgSources();
+// Artifact preview page: the landing page without the document skeleton, named plainly
+{ const src = fs.readFileSync('dist-artifact/index.html', 'utf8'); let hd = src.match(/<head>([\s\S]*?)<\/head>/)[1].replace(/<meta charset="utf-8">|<meta name="viewport"[^>]*>/g, '').replace(/<title>.*?<\/title>/, '<title>Rungs</title>'); const bd = src.match(/<body[^>]*>([\s\S]*)<\/body>/)[1]; fs.writeFileSync('dist-artifact/_page.html', hd + '\n<meta name="claude:viewport-fit-sides" content="cover">\n<div class="site">' + bd + '</div>'); }
 const count = (d) => fs.readdirSync(d, { recursive: true }).filter(f => f.endsWith('.html')).length;
 console.log('built dist/', count('dist'), 'pages; dist-artifact/', count('dist-artifact'), 'pages; og sources', fs.readdirSync('scratch/og').length);
