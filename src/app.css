@@ -90,6 +90,7 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60 }
 .site header.top { border-bottom: 1px solid var(--line); background: var(--bg2); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20 }
 .site header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; flex-wrap: wrap }
 .site nav.main { display: flex; gap: 4px; flex-wrap: wrap } .site nav.main a { text-decoration: none; color: var(--mut); font: 600 14px var(--font-display); padding: 8px 10px; border-radius: 8px } .site nav.main a:hover { background: var(--well); color: var(--ink) }
+.site nav.main a.btn.primary { color: #fff; background: var(--acc) }
 .site footer { border-top: 1px solid var(--line); margin-top: 40px; color: var(--mut); font-size: 13px }
 .crumbs { font-size: 13px; color: var(--mut); margin-bottom: 8px } .crumbs a { color: inherit }
 .hero { padding-block: 24px 8px } .hero p.lead { font-size: 19px; color: var(--mut); max-width: 56ch }
@@ -97,3 +98,26 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60 }
 .std { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center } .std div { background: var(--well); border-radius: 12px; padding: 12px } .std b { display: block; font: 700 22px/1.1 var(--font-display) } .std span { font-size: 12px; color: var(--mut) }
 .prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .prevnext a { display: block; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-decoration: none; color: inherit; min-width: 0 } .prevnext a span { display: block; font-size: 12px; color: var(--mut) } .prevnext a b { font-family: var(--font-display) }
 .ladders-list { display: grid; gap: 10px } .ladders-list a { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-decoration: none; color: inherit }
+
+/* ---------- friendlier pages ---------- */
+details.sec { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg2); margin: 10px 0; overflow: hidden }
+details.sec summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; font: 600 16px var(--font-display); min-height: 48px }
+details.sec summary::-webkit-details-marker { display: none }
+details.sec summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--mut); border-bottom: 2px solid var(--mut); transform: rotate(45deg); transition: transform .15s; flex: none }
+details.sec[open] summary::after { transform: rotate(-135deg) }
+details.sec .in { padding: 0 16px 14px }
+details.sec .in > :last-child { margin-bottom: 0 }
+ol.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; counter-reset: c }
+ol.cards li { counter-increment: c; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; background: var(--well); border-radius: 12px; padding: 12px 12px 12px 10px; font-size: 15px; line-height: 1.4 }
+ol.cards li::before { content: counter(c); width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; font: 700 14px var(--font-display); display: grid; place-items: center }
+.cue li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start } .cue li::before { content: "!"; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn); font: 700 12px var(--font-display); display: grid; place-items: center; margin-top: 1px }
+.figbox.big { padding: 10px } .figbox.big .fig { max-height: 360px; margin: 0 auto }
+.ladderstrip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch }
+.ladderstrip > div { flex: 0 0 150px; scroll-snap-align: start; background: var(--well); border-radius: 12px; padding: 6px; text-align: center }
+.ladderstrip .fig { width: 100%; height: auto } .ladderstrip b { display: block; font: 600 12px var(--font-display); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .ladderstrip span { font-size: 11px; color: var(--mut) }
+.howtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px } .howtiles div { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px } .howtiles .n { font: 700 28px/1 var(--font-display); color: var(--acc) } .howtiles b { display: block; font-family: var(--font-display); margin: 6px 0 2px } .howtiles p { margin: 0; font-size: 14px; color: var(--mut) }
+.ladcard { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; text-decoration: none; color: inherit }
+.ladcard .figs { display: flex; align-items: center; gap: 2px } .ladcard .figs .figbox { width: 72px; padding: 2px; background: transparent } .ladcard .figs .arrow { color: var(--mut); font-size: 14px }
+.ladcard b { font-family: var(--font-display); font-size: 17px } .ladcard span { display: block; font-size: 13px; color: var(--mut) }
+@media (max-width: 420px) { .ladcard .figs .figbox { width: 60px } }
+.hero .heroart { background: var(--well); border-radius: 20px; padding: 10px; margin: 16px 0 }

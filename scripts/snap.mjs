@@ -10,7 +10,7 @@ ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const p = pendin
 const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
 const { targetId } = await send('Target.createTarget', { url: 'about:blank' }); const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
 await send('Page.enable', {}, sessionId); await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: +scale, mobile: false }, sessionId);
-await send('Page.navigate', { url }, sessionId); await sleep(+waitMs);
+if (process.env.DARK) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId); await send('Page.navigate', { url }, sessionId); await sleep(+waitMs);
 if (hover && hover !== '-') { const [x, y] = hover.split(',').map(Number); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, sessionId); await sleep(600); }
 const fmt = out.endsWith('.png') ? 'png' : 'jpeg'; const { data } = await send('Page.captureScreenshot', { format: fmt, quality: 85 }, sessionId);
 fs.writeFileSync(out, Buffer.from(data, 'base64')); console.log('wrote', out);
