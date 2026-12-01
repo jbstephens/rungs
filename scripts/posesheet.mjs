@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import * as P from '../data/poses.mjs';
 const items = [
  ['stand', P.stand()], ['squat 1', P.squat(1)], ['seated', P.seated(), { chair: { x: 70 } }], ['lunge 1', P.lunge(1)], ['pistol 1', P.pistol(1)], ['stepup 0', P.stepUp(0, 30), { box: { x: 100, w: 36, h: 30 } }], ['stepup 1', P.stepUp(1, 30), { box: { x: 100, w: 36, h: 30 } }], ['jump', P.jumpSquat(1)],
- ['wall top', P.push(0, { hand: [152, 52], ankle: [100, 120], flatFeet: true }), { wall: { x: 156 } }], ['wall btm', P.push(1, { hand: [152, 52], ankle: [100, 120], flatFeet: true }), { wall: { x: 156 } }],
+ ['wall top', P.push(0, { hand: [152, 52], flatFeet: true, wall: 156, perp: 70 }), { wall: { x: 156 } }], ['wall btm', P.push(1, { hand: [152, 52], flatFeet: true, wall: 156, perp: 70 }), { wall: { x: 156 } }],
  ['counter top', P.push(0, { hand: [150, 78], ankle: [84, 120], flatFeet: true }), { box: { x: 150, w: 40, h: 42 } }], ['counter btm', P.push(1, { hand: [150, 78], ankle: [84, 120], flatFeet: true }), { box: { x: 150, w: 40, h: 42 } }],
  ['lowbox top', P.push(0, { hand: [148, 100], ankle: [60, 120] }), { box: { x: 146, w: 40, h: 20 } }], ['lowbox btm', P.push(1, { hand: [148, 100], ankle: [60, 120] }), { box: { x: 146, w: 40, h: 20 } }],
  ['floor top', P.push(0)], ['floor btm', P.push(1)], ['knee top', P.push(0, { knees: true })], ['knee btm', P.push(1, { knees: true })],
